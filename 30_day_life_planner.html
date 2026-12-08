@@ -103,14 +103,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
         <div class="art" style="background:#e9edff">
           <svg viewBox="0 0 80 80"><rect x="13" y="15" width="54" height="49" rx="7" fill="#6478e8"/><rect x="20" y="22" width="40" height="35" rx="3" fill="#fff"/><path d="M27 32h26M27 40h21M27 48h15" stroke="#8c9af0" stroke-width="3" stroke-linecap="round"/><path d="M12 65h56" stroke="#3d50b5" stroke-width="4" stroke-linecap="round"/></svg>
         </div>
-        <div><h3>Semester study</h3><p>Exam first: prepare subjects, practise answers and revise.</p></div>
+        <div><h3 id="studyTitle">Skill &amp; preparation focus <span class="badge" id="studyBadge">Semester starts 11 Dec</span></h3><p id="studySubtitle">Before 11 Dec: build coding, project and aptitude habits until semester study starts.</p></div>
       </div>
-      <div class="tasks">
-        <label class="task"><input type="checkbox"><span>Study semester subject 1 <small class="time">7:45–9:30 AM</small></span></label>
-        <label class="task"><input type="checkbox"><span>Practise important questions <small class="time">9:45–11:30 AM</small></span></label>
-        <label class="task"><input type="checkbox"><span>Study semester subject 2 <small class="time">11:45 AM–12:30 PM and 2:00–3:30 PM</small></span></label>
-        <label class="task"><input type="checkbox"><span>Previous-year questions <small class="time">3:45–4:30 PM</small></span></label>
-        <label class="task"><input type="checkbox"><span>Evening revision / recall <small class="time">6:45–7:45 PM</small></span></label>
+      <div class="tasks" id="studyTasks">
+        <label class="task"><input type="checkbox"><span>Core coding / Java + DSA practice <small class="time">7:45–9:30 AM</small></span></label>
+        <label class="task"><input type="checkbox"><span>Problem solving &amp; concept notes <small class="time">9:45–11:30 AM</small></span></label>
+        <label class="task"><input type="checkbox"><span>Project building / portfolio work <small class="time">11:45 AM–12:30 PM and 2:00–3:30 PM</small></span></label>
+        <label class="task"><input type="checkbox"><span>Aptitude &amp; interview fundamentals <small class="time">3:45–4:30 PM</small></span></label>
+        <label class="task"><input type="checkbox"><span>Evening review &amp; 11 Dec syllabus setup <small class="time">6:45–7:45 PM</small></span></label>
       </div>
     </section>
 
@@ -217,9 +217,52 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
 <script>
 const boxes=[...document.querySelectorAll('.task input[type="checkbox"]')];
 const storageKey='30day-life-planner-v1';
+const semesterStartDate='2026-12-11';
+const studyModes={
+  pre:{
+    title:'Skill & preparation focus',
+    badge:'Semester starts 11 Dec',
+    subtitle:'Before 11 Dec: build coding, project and aptitude habits until semester study starts.',
+    tasks:[
+      {title:'Core coding / Java + DSA practice',time:'7:45–9:30 AM'},
+      {title:'Problem solving & concept notes',time:'9:45–11:30 AM'},
+      {title:'Project building / portfolio work',time:'11:45 AM–12:30 PM and 2:00–3:30 PM'},
+      {title:'Aptitude & interview fundamentals',time:'3:45–4:30 PM'},
+      {title:'Evening review & 11 Dec syllabus setup',time:'6:45–7:45 PM'}
+    ]
+  },
+  sem:{
+    title:'Semester study',
+    badge:'Active from 11 Dec',
+    subtitle:'Exam first: prepare subjects, practise answers and revise.',
+    tasks:[
+      {title:'Study semester subject 1',time:'7:45–9:30 AM'},
+      {title:'Practise important questions',time:'9:45–11:30 AM'},
+      {title:'Study semester subject 2',time:'11:45 AM–12:30 PM and 2:00–3:30 PM'},
+      {title:'Previous-year questions',time:'3:45–4:30 PM'},
+      {title:'Evening revision / recall',time:'6:45–7:45 PM'}
+    ]
+  }
+};
 let custom=[];
 let activeDate=todayKey();
 let midnightTimer=null;
+function applyStudyMode(dateKey){
+  const mode=dateKey>=semesterStartDate?studyModes.sem:studyModes.pre;
+  const titleEl=document.getElementById('studyTitle');
+  titleEl.childNodes[0].textContent=mode.title+' ';
+  document.getElementById('studyBadge').textContent=mode.badge;
+  document.getElementById('studySubtitle').textContent=mode.subtitle;
+  const spans=document.querySelectorAll('#studyTasks .task span');
+  mode.tasks.forEach((t,i)=>{
+    if(!spans[i])return;
+    spans[i].textContent=t.title+' ';
+    const small=document.createElement('small');
+    small.className='time';
+    small.textContent=t.time;
+    spans[i].append(small);
+  });
+}
 function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function formatDateLabel(key){
   const [y,m,d]=key.split('-').map(Number);
@@ -228,19 +271,23 @@ function formatDateLabel(key){
 function readStore(){
   try{return JSON.parse(localStorage.getItem(storageKey)||'{}')}catch(e){return{}}
 }
-function getTaskTitle(box){
+function getTaskTitle(box,index,dateKey){
+  if(index<5){
+    const mode=(dateKey||activeDate)>=semesterStartDate?studyModes.sem:studyModes.pre;
+    return mode.tasks[index].title;
+  }
   const span=box.closest('.task').querySelector('span');
   const first=span&&span.childNodes[0];
   return (first?first.textContent:span.textContent).trim();
 }
-function getDayStats(day){
+function getDayStats(day,dateKey){
   const safe=day||{};
   let done=0;
   const tickedNames=[];
   boxes.forEach((b,i)=>{
     if(safe['base-'+i]){
       done++;
-      tickedNames.push(getTaskTitle(b));
+      tickedNames.push(getTaskTitle(b,i,dateKey));
     }
   });
   const customList=Array.isArray(safe.custom)?safe.custom:[];
@@ -255,6 +302,7 @@ function getDayStats(day){
 }
 function load(){
   activeDate=todayKey();
+  applyStudyMode(activeDate);
   document.getElementById('todayDateLabel').textContent=formatDateLabel(activeDate);
   const data=readStore();
   const day=data[activeDate]||{};
@@ -268,7 +316,7 @@ function save(){
   const day={};
   boxes.forEach((b,i)=>day['base-'+i]=b.checked);
   day.custom=custom;
-  const stats=getDayStats(day);
+  const stats=getDayStats(day,activeDate);
   day.done=stats.done;
   day.total=stats.total;
   day.updatedAt=new Date().toISOString();
@@ -292,7 +340,7 @@ function renderHistory(){
   list.innerHTML='';
   let totalTicks=0,pctSum=0;
   sorted.forEach(key=>{
-    const stats=getDayStats(data[key]);
+    const stats=getDayStats(data[key],key);
     totalTicks+=stats.done;
     pctSum+=stats.pct;
     const row=document.createElement('div');

@@ -1,4 +1,4 @@
-import { ALL_BASE_TASKS, STORAGE_KEY } from '../data/plannerData';
+import { getBaseTasksForDate, STORAGE_KEY } from '../data/plannerData';
 
 export function todayKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
@@ -32,7 +32,7 @@ export function loadDayState(dateKey) {
   const data = readStore();
   const day = data[dateKey] || {};
   const checks = {};
-  ALL_BASE_TASKS.forEach((task) => {
+  getBaseTasksForDate(dateKey).forEach((task) => {
     checks[task.key] = !!day[task.key];
   });
   const custom = Array.isArray(day.custom)
@@ -41,12 +41,13 @@ export function loadDayState(dateKey) {
   return { checks, custom };
 }
 
-export function getDayStats(day) {
+export function getDayStats(day, dateKey) {
   const safe = day || {};
+  const baseTasks = getBaseTasksForDate(dateKey);
   let done = 0;
   const tickedNames = [];
 
-  ALL_BASE_TASKS.forEach((task) => {
+  baseTasks.forEach((task) => {
     if (safe[task.key]) {
       done++;
       tickedNames.push(task.title);
@@ -61,7 +62,7 @@ export function getDayStats(day) {
     }
   });
 
-  const total = ALL_BASE_TASKS.length + customList.length;
+  const total = baseTasks.length + customList.length;
   return {
     done,
     total,
@@ -73,11 +74,11 @@ export function getDayStats(day) {
 export function saveDayState(dateKey, checks, custom) {
   const data = readStore();
   const day = {};
-  ALL_BASE_TASKS.forEach((task) => {
+  getBaseTasksForDate(dateKey).forEach((task) => {
     day[task.key] = !!checks[task.key];
   });
   day.custom = custom;
-  const stats = getDayStats(day);
+  const stats = getDayStats(day, dateKey);
   day.done = stats.done;
   day.total = stats.total;
   day.updatedAt = new Date().toISOString();

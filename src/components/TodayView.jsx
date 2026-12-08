@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
-  ALL_BASE_TASKS,
-  CATEGORIES,
   FALLBACK_MEAL_SVG,
+  getBaseTasksForDate,
+  getCategoriesForDate,
   SCHEDULE_ROWS,
 } from '../data/plannerData';
 import { formatDateLabel } from '../utils/storage';
@@ -20,10 +20,12 @@ export function TodayView({
 }) {
   const [newTask, setNewTask] = useState('');
 
-  const baseDone = ALL_BASE_TASKS.filter((t) => !!checks[t.key]).length;
+  const categories = getCategoriesForDate(activeDate);
+  const baseTasks = getBaseTasksForDate(activeDate);
+  const baseDone = baseTasks.filter((t) => !!checks[t.key]).length;
   const customDone = custom.filter((item) => !!item.done).length;
   const done = baseDone + customDone;
-  const total = ALL_BASE_TASKS.length + custom.length;
+  const total = baseTasks.length + custom.length;
   const pct = total ? Math.round((done / total) * 100) : 0;
 
   function handleAdd() {
@@ -66,14 +68,17 @@ export function TodayView({
       </div>
 
       <main className="grid">
-        {CATEGORIES.map((category) => (
+        {categories.map((category) => (
           <section key={category.id} className="category" data-category={category.id}>
             <div className="cat-top">
               <div className="art" style={{ background: category.artBg }}>
                 <CategoryArt id={category.id} />
               </div>
               <div>
-                <h3>{category.title}</h3>
+                <h3>
+                  {category.title}
+                  {category.badge && <span className="badge">{category.badge}</span>}
+                </h3>
                 <p>{category.subtitle}</p>
               </div>
             </div>

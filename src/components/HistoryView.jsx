@@ -12,7 +12,7 @@ export function HistoryView({ activeDate, onBackToday, onClearHistory }) {
   let totalTicks = 0;
   let pctSum = 0;
   const rows = sortedKeys.map((key) => {
-    const stats = getDayStats(data[key]);
+    const stats = getDayStats(data[key], key);
     totalTicks += stats.done;
     pctSum += stats.pct;
     return { key, stats };

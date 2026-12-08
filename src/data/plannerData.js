@@ -1,4 +1,5 @@
 export const STORAGE_KEY = '30day-life-planner-v1';
+export const SEMESTER_START_DATE = '2026-12-11';
 
 export const PROFILE_STATS = [
   { value: '64 kg', label: 'Current weight' },
@@ -6,20 +7,37 @@ export const PROFILE_STATS = [
   { value: '20', label: 'Age · DOB 01 Jun 2006' },
 ];
 
-export const CATEGORIES = [
-  {
-    id: 'study',
-    title: 'Semester study',
-    subtitle: 'Exam first: prepare subjects, practise answers and revise.',
-    artBg: '#e9edff',
-    tasks: [
-      { key: 'base-0', title: 'Study semester subject 1', time: '7:45–9:30 AM' },
-      { key: 'base-1', title: 'Practise important questions', time: '9:45–11:30 AM' },
-      { key: 'base-2', title: 'Study semester subject 2', time: '11:45 AM–12:30 PM and 2:00–3:30 PM' },
-      { key: 'base-3', title: 'Previous-year questions', time: '3:45–4:30 PM' },
-      { key: 'base-4', title: 'Evening revision / recall', time: '6:45–7:45 PM' },
-    ],
-  },
+const PRE_SEMESTER_STUDY_CATEGORY = {
+  id: 'study',
+  title: 'Skill & preparation focus',
+  subtitle: 'Before 11 Dec: build coding, project and aptitude habits until semester study starts.',
+  badge: 'Semester starts 11 Dec',
+  artBg: '#e9edff',
+  tasks: [
+    { key: 'base-0', title: 'Core coding / Java + DSA practice', time: '7:45–9:30 AM' },
+    { key: 'base-1', title: 'Problem solving & concept notes', time: '9:45–11:30 AM' },
+    { key: 'base-2', title: 'Project building / portfolio work', time: '11:45 AM–12:30 PM and 2:00–3:30 PM' },
+    { key: 'base-3', title: 'Aptitude & interview fundamentals', time: '3:45–4:30 PM' },
+    { key: 'base-4', title: 'Evening review & 11 Dec syllabus setup', time: '6:45–7:45 PM' },
+  ],
+};
+
+const SEMESTER_STUDY_CATEGORY = {
+  id: 'study',
+  title: 'Semester study',
+  subtitle: 'Exam first: prepare subjects, practise answers and revise.',
+  badge: 'Active from 11 Dec',
+  artBg: '#e9edff',
+  tasks: [
+    { key: 'base-0', title: 'Study semester subject 1', time: '7:45–9:30 AM' },
+    { key: 'base-1', title: 'Practise important questions', time: '9:45–11:30 AM' },
+    { key: 'base-2', title: 'Study semester subject 2', time: '11:45 AM–12:30 PM and 2:00–3:30 PM' },
+    { key: 'base-3', title: 'Previous-year questions', time: '3:45–4:30 PM' },
+    { key: 'base-4', title: 'Evening revision / recall', time: '6:45–7:45 PM' },
+  ],
+};
+
+const SHARED_CATEGORIES = [
   {
     id: 'placement',
     title: 'Placement preparation',
@@ -69,7 +87,20 @@ export const CATEGORIES = [
   },
 ];
 
-export const ALL_BASE_TASKS = CATEGORIES.flatMap((cat) => cat.tasks);
+export function isSemesterStarted(dateKey) {
+  return dateKey >= SEMESTER_START_DATE;
+}
+
+export function getCategoriesForDate(dateKey) {
+  const studyCategory = isSemesterStarted(dateKey)
+    ? SEMESTER_STUDY_CATEGORY
+    : PRE_SEMESTER_STUDY_CATEGORY;
+  return [studyCategory, ...SHARED_CATEGORIES];
+}
+
+export function getBaseTasksForDate(dateKey) {
+  return getCategoriesForDate(dateKey).flatMap((cat) => cat.tasks);
+}
 
 export const SCHEDULE_ROWS = [
   { when: '5:45 AM', activity: 'Wake up · water · freshen up', meal: 'Start calmly' },
